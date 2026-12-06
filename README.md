@@ -1,54 +1,63 @@
 # ProCEED-MIL
 
-ProCEED-MIL is a prototype-based multiple-instance learning model for patient-level leukemia classification from bone marrow image patches. It combines a frozen ConvNeXt-Small encoder with a linear prototype-based classifier and provides exact cell-level attribution for a predicted-versus-runner-up diagnostic contrast.
+ProCEED-MIL is a prototype-based multiple-instance learning model for patient-level leukemia classification from bone marrow image patches. It uses a frozen ConvNeXt-Small encoder and a linear classifier over patient-level prototype abundances. The model provides exact cell-level attribution for the score difference between the predicted and runner-up diagnoses.
 
-## Contents
+## 1. Download the dataset
 
-- `main.py` provides a step-by-step workflow for Spyder.
-- `extract_embeddings.py` extracts 768-dimensional image features.
-- `pipeline.py` prepares patient bags, trains and evaluates models, and runs attribution and deletion examples.
-- `mil/` contains the model and training implementation.
+Download all eight files (`ProCEED-MIL_dataset.7z.001` through `ProCEED-MIL_dataset.7z.008`) from the [Zenodo dataset record](https://zenodo.org/records/24816626) and save them in the same folder. Open the `.7z.001` file with 7-Zip to extract the dataset. 7-Zip reads the remaining parts automatically.
 
-## Dataset
+The extracted `ProCEED-MIL_dataset/` folder contains 148,949 bone marrow image patches from 303 patients. `patients.csv` lists patient-level diagnoses and center-held-out split assignments. `images/` contains one subfolder per patient.
 
-Download `ProCEED-MIL_dataset.zip` from the [Zenodo dataset record](https://zenodo.org/records/24816626) and extract it. The archive contains the `ProCEED-MIL_dataset/` folder with 148,949 bone marrow image patches from 303 patients. `patients.csv` provides patient-level diagnoses and center-held-out split assignments. `images/` contains one subfolder per patient.
+## 2. Download the encoder weights
 
-Place the extracted folder beside this repository, or set `DATA_DIR` in `main.py` to the extracted folder. See the dataset's bundled `LICENSE` for its reuse terms.
+Download `encoder.pt` from the **Assets** section of the [v1.0.0 release](https://github.com/wangyangzhen/ProCEED-MIL/releases/tag/v1.0.0). Create a `models/` folder next to `main.py` and save the file as `models/encoder.pt`.
 
-## Setup
-
-Install the dependencies listed in `requirements.txt` in a suitable Python environment:
-
-```bash
-pip install -r requirements.txt
-```
-
-Set `DEVICE` to `cuda` for a CUDA-enabled GPU or `cpu` for CPU execution.
-
-## Encoder weights
-
-1. Open [GitHub Releases](https://github.com/wangyangzhen/ProCEED-MIL/releases) and download `encoder.pt` from the release's **Assets**.
-2. Create a `models/` folder next to `main.py` and place `encoder.pt` inside it before extracting embeddings.
+The default setup expects this layout:
 
 ```text
 ProCEED-MIL/
 ├── main.py
 └── models/
     └── encoder.pt
+ProCEED-MIL_dataset/
+├── patients.csv
+└── images/
 ```
 
-## Run
+If the dataset is stored elsewhere, set `DATA_DIR` in `main.py` to the folder containing `patients.csv` and `images/`.
 
-Open `main.py` in Spyder and run its `# %%` cells in order. The workflow extracts embeddings, builds the patient feature cache, trains and evaluates the model, plots a confusion matrix, and runs a single-patient attribution and deletion example.
+## 3. Install dependencies
 
-Internal evaluation generates patient-level, diagnosis-stratified five-fold splits automatically. Center-held-out evaluation uses `center_split` from `patients.csv`. The center-held-out cohort was inspected during development, so its evaluation is retrospective and exploratory. The generated internal splits may differ from those used in the manuscript.
+Python 3.11 is recommended. From the repository folder, run:
 
-Outputs are written to `outputs/`. The embedding directory must be empty before extraction. The pipeline avoids overwriting an existing cache or experiment directory.
+```bash
+python -m pip install -r requirements.txt
+```
 
-## Scope
+Use the same Python environment in Spyder. In `main.py`, set `DEVICE` to `'cuda'` for a CUDA-enabled GPU or `'cpu'` for CPU execution.
 
-The workflow supports ProCEED-MIL training and patient classification, with single-patient attribution and deletion examples. Complete regeneration of the manuscript's model comparisons, cohort-level deletion analyses, cross-refit analyses, and figures requires additional analysis scripts and inputs. The encoder was checked against saved study features on a sample of 40 patches.
+## 4. Run the workflow
+
+Open `main.py` in Spyder and run the `# %%` sections in order. The first sections extract 768-dimensional embeddings and build a patient feature cache. Both evaluation workflows use that cache.
+
+- **Internal evaluation** generates diagnosis-stratified, patient-level five-fold splits automatically. These splits may differ from those used in the manuscript.
+- **Center-held-out evaluation** uses the `center_split` column in `patients.csv`. The held-out cohort was inspected during study development, so this evaluation is retrospective and exploratory.
+
+The final sections plot the internal cross-validation confusion matrix and run cell-level attribution and deletion examples for one held-out patient. Results are saved in `outputs/`. Use an empty embedding directory for feature extraction and reuse the saved embeddings and cache for subsequent training runs.
+
+## Repository contents
+
+| Path | Purpose |
+| --- | --- |
+| `main.py` | Step-by-step training and evaluation workflow |
+| `extract_embeddings.py` | Feature extraction with the frozen encoder |
+| `pipeline.py` | Patient feature preparation, model training and evaluation, attribution, and deletion |
+| `mil/` | Model and training implementation |
+
+## Release scope
+
+This release supports ProCEED-MIL training, patient-level evaluation, and single-patient attribution and deletion examples. Reproducing the full manuscript comparisons, cohort-level deletion experiments, cross-refit analyses, and figures requires additional scripts and inputs.
 
 ## License
 
-The code and supplied weights are available for non-commercial research and educational use under the terms in [LICENSE](LICENSE), subject to applicable third-party terms. Commercial use requires prior written authorization from the relevant rights holders.
+The code and encoder weights are available for non-commercial research and educational use under the terms in [LICENSE](LICENSE). Commercial use requires prior written permission from the relevant rights holders. See the license bundled with the Zenodo dataset for its reuse terms.
