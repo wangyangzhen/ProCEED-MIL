@@ -8,7 +8,6 @@ ProCEED-MIL is a prototype-based multiple-instance learning model for patient-le
 - `extract_embeddings.py` extracts 768-dimensional image features.
 - `pipeline.py` prepares patient bags, trains and evaluates models, and runs attribution and deletion examples.
 - `mil/` contains the model and training implementation.
-- `models/encoder.pt` contains the trained encoder weights.
 
 ## Dataset
 
@@ -26,7 +25,17 @@ pip install -r requirements.txt
 
 Set `DEVICE` to `cuda` for a CUDA-enabled GPU or `cpu` for CPU execution.
 
-The encoder checkpoint is approximately 198 MB and exceeds GitHub's 100 MiB per-file limit. Store the authorized checkpoint separately and place it at `models/encoder.pt` before running the workflow.
+## Encoder weights
+
+1. Open [GitHub Releases](https://github.com/wangyangzhen/ProCEED-MIL/releases) and download `encoder.pt` from the release's **Assets**.
+2. Create a `models/` folder next to `main.py` and place `encoder.pt` inside it before extracting embeddings.
+
+```text
+ProCEED-MIL/
+├── main.py
+└── models/
+    └── encoder.pt
+```
 
 ## Run
 
